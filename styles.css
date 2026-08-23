@@ -1,0 +1,427 @@
+/* ============================================================================
+   Tic-Tac-Toe — pencil & paper
+   Palette: paper #F7F2E8 · graphite #242424 · secondary #66615A ·
+            light pencil #B8B1A5 · one muted accent (dusty terracotta)
+   ========================================================================== */
+
+:root {
+  --paper: #f7f2e8;
+  --paper-shade: #efe8d8;
+  --graphite: #242424;
+  --graphite-2: #66615a;
+  --pencil-light: #b8b1a5;
+  --accent: #b5643c;
+  --accent-soft: rgba(181, 100, 60, 0.16);
+
+  --font-hand: 'Caveat', 'Segoe Script', 'Comic Sans MS', cursive;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --radius: 10px;
+  --ease: cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--graphite);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* --- Paper surface: subtle grain + warm vignette, no image assets ---------- */
+.paper {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 4vw, 40px);
+  background-color: var(--paper);
+  /* faint fibre grain via inline SVG turbulence + a warm radial vignette */
+  background-image:
+    radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(140% 140% at 50% 120%, rgba(120, 100, 70, 0.10), transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-attachment: fixed, fixed, fixed;
+}
+
+.screen {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  animation: fade-in 400ms ease;
+}
+[hidden] { display: none !important; }
+
+/* --- Typography ------------------------------------------------------------ */
+.title {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: clamp(3rem, 12vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: 0.5px;
+  text-align: center;
+  margin: 0.2em 0 0.05em;
+  color: var(--graphite);
+}
+.title--sm {
+  font-size: clamp(1.7rem, 6vw, 2.2rem);
+  text-align: left;
+  margin: 0;
+}
+.subtitle {
+  font-family: var(--font-hand);
+  font-size: clamp(1.25rem, 4.5vw, 1.6rem);
+  color: var(--graphite-2);
+  text-align: center;
+  margin: 0 0 1.4rem;
+}
+
+/* ============================================================================
+   START SCREEN
+   ========================================================================== */
+.start-screen { display: flex; flex-direction: column; }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: clamp(18px, 5vw, 30px);
+  background: var(--paper);
+  border-radius: var(--radius);
+  /* hand-drawn double outline */
+  box-shadow:
+    0 0 0 2px var(--graphite),
+    3px 4px 0 -1px var(--pencil-light),
+    0 14px 30px -18px rgba(40, 30, 20, 0.5);
+  position: relative;
+}
+
+.field { border: none; margin: 0; padding: 0; min-width: 0; }
+.field--row { display: flex; justify-content: center; }
+.field-legend {
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: var(--graphite-2);
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+/* Segmented control (mode / difficulty) */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.seg-btn {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--graphite-2);
+  background: transparent;
+  border: 2px solid var(--pencil-light);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.4rem;
+  cursor: pointer;
+  transition: transform 120ms var(--ease), border-color 160ms ease,
+    color 160ms ease, background 160ms ease;
+}
+.seg-btn:hover { border-color: var(--graphite-2); color: var(--graphite); }
+.seg-btn:active { transform: scale(0.96); }
+.seg-btn.is-active {
+  color: var(--graphite);
+  border-color: var(--graphite);
+  background: var(--accent-soft);
+  box-shadow: 2px 2px 0 -1px var(--accent);
+}
+
+/* Buttons */
+.btn {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+  padding: 0.85rem 1.2rem;
+  border: 2px solid var(--graphite);
+  background: var(--paper);
+  color: var(--graphite);
+  transition: transform 120ms var(--ease), box-shadow 160ms ease, background 160ms ease;
+}
+.btn:hover { box-shadow: 3px 3px 0 -1px var(--pencil-light); }
+.btn:active { transform: translate(1px, 1px) scale(0.985); box-shadow: none; }
+.btn--primary {
+  background: var(--graphite);
+  color: var(--paper);
+  letter-spacing: 0.3px;
+}
+.btn--primary:hover { box-shadow: 3px 3px 0 -1px var(--accent); }
+.btn--ghost { border-color: var(--pencil-light); color: var(--graphite-2); }
+.btn--ghost:hover { border-color: var(--graphite-2); color: var(--graphite); }
+.btn--tiny { padding: 0.4rem 0.7rem; font-size: 0.82rem; }
+
+/* Sound toggle */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--graphite-2);
+  background: transparent;
+  border: 2px solid var(--pencil-light);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, transform 120ms var(--ease);
+}
+.toggle:hover { border-color: var(--graphite-2); color: var(--graphite); }
+.toggle:active { transform: scale(0.96); }
+.toggle-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--pencil-light);
+  transition: background 160ms ease, box-shadow 160ms ease;
+}
+.toggle.is-on .toggle-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.toggle--sm { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+.toggle--sm .toggle-dot { width: 10px; height: 10px; }
+
+/* ============================================================================
+   GAME SCREEN
+   ========================================================================== */
+.game-screen { display: flex; flex-direction: column; gap: 1rem; }
+
+.game-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.header-titles { display: flex; flex-direction: column; }
+.mode-label {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  color: var(--graphite-2);
+  margin: 0.1rem 0 0;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Turn indicator — handwritten */
+.turn-indicator {
+  font-family: var(--font-hand);
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+  text-align: center;
+  margin: 0.2rem 0;
+  color: var(--graphite);
+  min-height: 1.4em;
+  transition: color 200ms ease;
+}
+.turn-indicator[data-turn='O'] { color: var(--graphite-2); }
+.turn-indicator[data-turn='thinking'] { color: var(--accent); font-style: italic; }
+.turn-indicator[data-turn='over'] { color: var(--accent); }
+
+/* --- Board ----------------------------------------------------------------- */
+.board-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0.25rem auto;
+}
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  transition: opacity 200ms ease;
+}
+.board--locked .cell { cursor: default; }
+
+.board-grid-layer,
+.win-line-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.board-grid { width: 100%; height: 100%; }
+.grid-line { stroke: var(--graphite); opacity: 0.82; }
+
+.win-line { width: 100%; height: 100%; }
+.win-line path { stroke: var(--accent); }
+
+/* Cells overlay the grid */
+.cells {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+.cell {
+  position: relative;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 6%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background 140ms ease, transform 90ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.cell:hover { background: rgba(181, 100, 60, 0.06); }
+.cell:active { transform: scale(0.97); }
+.cell:focus-visible {
+  outline: 3px dashed var(--accent);
+  outline-offset: -4px;
+  background: rgba(181, 100, 60, 0.08);
+}
+.cell--filled { cursor: default; }
+.cell--filled:hover { background: transparent; }
+.cell--win { background: var(--accent-soft); }
+
+/* Marks (SVG) */
+.mark { width: 100%; height: 100%; display: block; overflow: visible; }
+.mark path { stroke: var(--graphite); }
+.mark--o path { stroke: var(--graphite); }
+.mark--preview path { stroke: var(--pencil-light); opacity: 0.7; }
+.preview-mark {
+  position: absolute;
+  inset: 6%;
+  width: auto; height: auto;
+  pointer-events: none;
+  animation: fade-in 140ms ease;
+}
+
+/* Erase animation on restart */
+.board.erasing .cell .mark,
+.board.erasing .win-line {
+  animation: erase 340ms ease forwards;
+}
+
+/* --- Scoreboard ------------------------------------------------------------ */
+.scoreboard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.8rem, 4vw, 1.8rem);
+  flex-wrap: wrap;
+  padding: 0.9rem 1rem;
+  margin-top: 0.25rem;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 2px var(--pencil-light);
+}
+.score { display: flex; flex-direction: column; align-items: center; min-width: 3.2rem; }
+.score-value {
+  font-family: var(--font-hand);
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--graphite);
+}
+.score-label {
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  color: var(--graphite-2);
+  margin-top: 0.1rem;
+}
+
+/* --- End overlay ----------------------------------------------------------- */
+.end-overlay {
+  position: absolute;
+  inset: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(247, 242, 232, 0.72);
+  backdrop-filter: blur(1px);
+  border-radius: var(--radius);
+  opacity: 0;
+  transition: opacity 240ms ease;
+  z-index: 5;
+}
+.end-overlay.is-visible { opacity: 1; }
+.end-card {
+  text-align: center;
+  padding: clamp(18px, 5vw, 28px);
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 2px var(--graphite), 4px 5px 0 -1px var(--accent),
+    0 20px 40px -20px rgba(40, 30, 20, 0.6);
+  animation: pop-in 320ms var(--ease);
+}
+.end-title {
+  font-family: var(--font-hand);
+  font-size: clamp(2.4rem, 10vw, 3.2rem);
+  margin: 0 0 0.15rem;
+  color: var(--accent);
+}
+.end-sub {
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: var(--graphite-2);
+  margin: 0 0 1.2rem;
+}
+.end-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+
+/* ============================================================================
+   Keyframes
+   ========================================================================== */
+@keyframes draw-stroke { to { stroke-dashoffset: 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.9) rotate(-1deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes erase {
+  0% { opacity: 1; }
+  60% { opacity: 0.25; filter: blur(1px); }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+
+/* ============================================================================
+   Responsive
+   ========================================================================== */
+@media (min-width: 700px) {
+  .board-wrap { max-width: 460px; }
+  .panel { box-shadow:
+      0 0 0 2px var(--graphite),
+      4px 5px 0 -1px var(--pencil-light),
+      0 22px 44px -22px rgba(40, 30, 20, 0.5); }
+}
+
+@media (max-width: 360px) {
+  .header-actions { width: 100%; }
+  .btn { padding: 0.7rem 0.9rem; }
+}
+
+/* On touch devices, drop hover previews (no lingering ghost marks). */
+@media (hover: none) {
+  .cell:hover { background: transparent; }
+}
+
+/* Motion-reduced users: no draw-in / pop animations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .mark path, .win-line path { stroke-dashoffset: 0 !important; }
+}

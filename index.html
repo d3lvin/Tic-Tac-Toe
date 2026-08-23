@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Tic-Tac-Toe — drawn on paper</title>
+
+  <!-- Handwritten + clean sans from Google Fonts (only external host). All
+       stacks fall back gracefully so the game works fully offline. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="paper">
+    <!-- ================= START SCREEN ================= -->
+    <main id="start-screen" class="screen start-screen">
+      <h1 class="title">Tic-Tac-Toe</h1>
+      <p class="subtitle">A little game drawn on paper.</p>
+
+      <section class="panel" aria-label="Game setup">
+        <fieldset class="field">
+          <legend class="field-legend">Choose a mode</legend>
+          <div class="segmented" role="group" aria-label="Game mode">
+            <button type="button" class="seg-btn" data-mode="pvc" aria-pressed="true">
+              vs Computer
+            </button>
+            <button type="button" class="seg-btn" data-mode="pvp" aria-pressed="false">
+              vs Player
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="field" id="difficulty-row">
+          <legend class="field-legend">Difficulty</legend>
+          <div class="segmented" role="group" aria-label="Computer difficulty">
+            <button type="button" class="seg-btn" data-difficulty="easy" aria-pressed="false">Easy</button>
+            <button type="button" class="seg-btn" data-difficulty="medium" aria-pressed="false">Medium</button>
+            <button type="button" class="seg-btn" data-difficulty="hard" aria-pressed="true">Hard</button>
+          </div>
+        </fieldset>
+
+        <div class="field field--row">
+          <button type="button" class="toggle" data-sound-toggle aria-pressed="true">
+            <span class="toggle-dot" aria-hidden="true"></span>
+            <span class="toggle-text">Sound on</span>
+          </button>
+        </div>
+
+        <button type="button" id="start-btn" class="btn btn--primary">Start game</button>
+      </section>
+    </main>
+
+    <!-- ================= GAME SCREEN ================= -->
+    <main id="game-screen" class="screen game-screen" hidden>
+      <header class="game-header">
+        <div class="header-titles">
+          <h1 class="title title--sm">Tic-Tac-Toe</h1>
+          <p class="mode-label" id="mode-label">vs Computer · Hard</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="toggle toggle--sm" data-sound-toggle aria-pressed="true">
+            <span class="toggle-dot" aria-hidden="true"></span>
+            <span class="toggle-text">Sound on</span>
+          </button>
+          <button type="button" id="restart-btn" class="btn btn--ghost">Restart</button>
+          <button type="button" id="new-game-header-btn" class="btn btn--ghost">New game</button>
+        </div>
+      </header>
+
+      <p id="turn-indicator" class="turn-indicator" role="status" aria-live="polite" data-turn="X">
+        Your turn
+      </p>
+
+      <div class="board-wrap">
+        <div id="board-container"></div>
+
+        <!-- End-of-round overlay -->
+        <div id="end-overlay" class="end-overlay" hidden>
+          <div class="end-card" role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-sub">
+            <h2 id="end-title" class="end-title">X WINS!</h2>
+            <p id="end-sub" class="end-sub">You took this round.</p>
+            <div class="end-actions">
+              <button type="button" id="play-again-btn" class="btn btn--primary">Play again</button>
+              <button type="button" id="new-game-btn" class="btn btn--ghost">New game</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="scoreboard" aria-label="Score">
+        <div class="score">
+          <span class="score-value" id="score-x-value">0</span>
+          <span class="score-label" id="score-x-label">You</span>
+        </div>
+        <div class="score">
+          <span class="score-value" id="score-o-value">0</span>
+          <span class="score-label" id="score-o-label">Computer</span>
+        </div>
+        <div class="score">
+          <span class="score-value" id="score-draw-value">0</span>
+          <span class="score-label" id="score-draw-label">Draws</span>
+        </div>
+        <button type="button" id="reset-score-btn" class="btn btn--ghost btn--tiny">Reset score</button>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
